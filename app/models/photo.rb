@@ -31,6 +31,12 @@ class Photo < ApplicationRecord
     image_url(FULL_OPTIONS)
   end
 
+  # The uploaded file itself: no transformation to pay for, and only fetched when
+  # a visitor zooms in.
+  def zoom_url
+    image_url(secure: true)
+  end
+
   # Wide or tall tiles fill more of the screen, so they get the larger image.
   def home_url(column_span, row_span = 1)
     large = [column_span, row_span].max >= HOME_LARGE_MIN_SPAN

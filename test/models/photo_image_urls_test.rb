@@ -12,6 +12,11 @@ class PhotoImageUrlsTest < ActiveSupport::TestCase
     assert_includes @photo.full_url, "/c_limit,f_auto,q_auto,w_1200/abc123"
   end
 
+  test "zoom uses the original upload with no transformation" do
+    url = @photo.zoom_url
+    assert_match %r{/image/upload/#{@photo.photo.key}\z}, url
+  end
+
   test "urls can be generated repeatedly" do
     assert_equal @photo.thumbnail_url, @photo.thumbnail_url
   end
