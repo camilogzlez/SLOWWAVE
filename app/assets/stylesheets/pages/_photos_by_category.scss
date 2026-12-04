@@ -199,6 +199,10 @@ body {
   padding: 0;
 }
 
+#gallery-carousel .carousel-photo-caption:empty {
+  display: none;
+}
+
 .gallery-control {
   position: relative;
   flex-shrink: 0;
@@ -302,6 +306,44 @@ body {
   cursor: e-resize;
 }
 
+.gallery-zoom-out,
+.is-zoomed .gallery-zoom-in {
+  display: none;
+}
+
+.is-zoomed .gallery-zoom-out {
+  display: block;
+}
+
+// Zoomed: drag to look around; paging waits until the visitor zooms back out.
+.is-zoomed .gallery-side,
+.is-zoomed .gallery-arrow {
+  display: none;
+}
+
+.is-zoomed .carousel-item.active img {
+  position: relative;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-zoomed .carousel-item.active img:active {
+  cursor: grabbing;
+}
+
+// The zoomed photo runs under the counter and icons; a white halo keeps them readable.
+// (On each item: a filter on the row would re-anchor the fixed counter inside it.)
+.is-zoomed .gallery-topbar .gallery-control,
+.is-zoomed .gallery-counter {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff);
+}
+
+.is-zoomed .gallery-control,
+.is-zoomed .gallery-counter {
+  opacity: 1;
+}
+
 // White on the grid photos; the shadow keeps it readable over light ones.
 .gallery-carousel-return {
   position: fixed;
@@ -324,26 +366,58 @@ body {
   display: none;
 }
 
-@media screen and (max-width: 500px) {
-  #gallery-carousel .carousel-item img {
-    height: auto;
-    max-width: calc(100vw - 1rem);
-    max-height: 70vh;
+// The About page sets every <p> to 1rem below 768px; keep the caption readable.
+@media screen and (max-width: 768px) {
+  #gallery-carousel .carousel-photo-caption {
+    padding: 0 1rem;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+}
+
+// Phones, held either way: the header steps aside while the carousel is open, a thin
+// row on top holds the counter, grid and close, and swiping or tapping either side
+// of the photo replaces the arrows. dvh follows the browser's toolbars on iOS.
+@media screen and (max-width: 500px), screen and (max-height: 500px) and (orientation: landscape) {
+  .gallery-carousel-open body .trigger-menu-wrapper {
+    display: none;
+  }
+
+  .gallery-carousel-view {
+    padding: 0;
   }
 
   .gallery-topbar {
-    top: 4rem;
-    right: 0.75rem;
+    top: 0.25rem;
+    right: 0.5rem;
+    gap: 0.75rem;
   }
 
   .gallery-counter {
-    top: 4.5rem;
+    top: 0.85rem;
     left: 0.75rem;
+  }
+}
+
+// Phone held upright: the photo runs edge to edge, up to the space between the top
+// row and the caption, with discreet white arrows over its edges at its middle (the
+// offset leaves out the caption); the shadow keeps them visible on light and dark.
+@media screen and (max-width: 500px) {
+  .gallery-carousel-view {
+    padding-top: 3rem;
   }
 
   .gallery-arrow {
+    top: calc(50% - 1.25rem);
     width: 2.75rem;
     height: 2.75rem;
+    color: #fff;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+  }
+
+  .gallery-arrow svg {
+    stroke-width: 2;
   }
 
   .gallery-arrow--prev {
@@ -352,5 +426,28 @@ body {
 
   .gallery-arrow--next {
     right: 0.25rem;
+  }
+
+  #gallery-carousel .carousel-item img {
+    height: auto;
+    max-width: 100vw;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+  }
+}
+
+// Phone held sideways: the photo takes nearly the full height, with the top row and
+// counter in the free space beside it.
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  #gallery-carousel .carousel-item img {
+    height: auto;
+    max-width: calc(100vw - 9rem);
+    max-height: calc(100vh - 2.75rem);
+    max-height: calc(100dvh - 2.75rem);
+  }
+
+  #gallery-carousel .carousel-photo-caption {
+    font-size: 1.8rem;
+    line-height: 1.2;
   }
 }
